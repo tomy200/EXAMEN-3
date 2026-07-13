@@ -1,0 +1,25 @@
+server:
+  port: 8085 # <-- Siguiendo el orden de puertos (8081 usuarios, 8082 reservas, 8083 canchas, 8084 disponibilidad)
+
+spring:
+  application:
+    name: ms-notificaciones # <-- Coincide exactamente con el lb://MS-NOTIFICACIONES de tu Gateway
+
+  # Si tu ms-notificaciones guarda un histórico de alertas en su propia BD,
+  # usa estas líneas. Si no usa BD, puedes borrarlas o dejarlas comentadas.
+  datasource:
+    url: jdbc:mysql://localhost:3306/db_notificaciones_modulo?createDatabaseIfNotExist=true&serverTimezone=UTC
+    username: root
+    password:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+  instance:
+    prefer-ip-address: true # <-- Clave para que Eureka lo registre por IP y evitar Timeouts de red

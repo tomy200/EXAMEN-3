@@ -1,0 +1,62 @@
+server:
+  port: 9000 # El único puerto que conocerán los clientes frontend/móviles
+
+spring:
+  application:
+    name: ms-api-gateway
+  cloud:
+    gateway:
+      discovery:
+        locator:
+          enabled: true # Activa el auto-descubrimiento de rutas
+          lower-case-service-id: true
+      # Aquí definimos las rutas personalizadas y aplicamos los filtros de seguridad
+      routes:
+        - id: ruta-reservas
+          uri: lb://ms-reservas
+          predicates:
+            - Path=/api/reservas/**
+          filters:
+            - StripPrefix=1
+            - JwtAuthenticationFilter # ¡Guardia activado para reservas!
+
+        - id: ruta-canchas
+          uri: lb://ms-canchas
+          predicates:
+            - Path=/api/canchas/**
+          filters:
+            - StripPrefix=1
+            - JwtAuthenticationFilter # ¡Guardia activado para canchas!
+
+        - id: ruta-auth
+          uri: lb://ms-auth
+          predicates:
+            - Path=/api/auth/**
+          filters:
+            - StripPrefix=1
+            # ¡Aquí NO ponemos el filtro para que todos puedan intentar loguearse!
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+  instance:
+    prefer-ip-address: true
+
+# Exponemos rutas de monitoreo de actuator
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+
+springdoc:
+  swagger-ui:
+    # Esto creará un menú desplegable hermoso en la esquina superior derecha
+    urls:
+      - name: Microservicio de Canchas
+        url: /api/canchas/v3/api-docs
+      - name: Microservicio de Auth
+        url: /api/auth/v3/api-docs
+      - name: Microservicio de Reservas
+        url: /api/reservas/v3/api-docs

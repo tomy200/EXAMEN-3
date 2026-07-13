@@ -1,0 +1,22 @@
+server:
+  port: 8087 # <-- Puerto único en tu ecosistema
+
+spring:
+  application:
+    name: ms-pagos # <-- Nombre exacto que busca tu API Gateway (lb://MS-PAGOS)
+  datasource:
+    url: jdbc:mysql://localhost:3306/db_pagos_modulo?createDatabaseIfNotExist=true&serverTimezone=UTC
+    username: root
+    password:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+  instance:
+    prefer-ip-address: true # <-- Mantiene la estabilidad de conexión para Feign

@@ -1,0 +1,100 @@
+networks:
+  red-microservicios:
+    driver: bridge
+
+services:
+  # 1. EL MOTOR DE BASE DE DATOS
+  mysql-server:
+    image: mysql:8.0
+    container_name: mysql-db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: bd_canchas
+    ports:
+      - "3306:3306"
+    networks:
+      - red-microservicios
+
+  # 2. EUREKA SERVER
+  ms-eureka:
+    build:
+      context: ./ms-eureka
+    container_name: ms-eureka-server
+    restart: on-failure
+    ports:
+      - "8761:8761"
+    networks:
+      - red-microservicios
+
+  # 3. API GATEWAY (El portero)
+  ms-api-gateway:
+    build:
+      context: ./ms-api-gateway
+    container_name: ms-gateway-app
+    restart: on-failure
+    ports:
+      - "9000:9000" # El único puerto que usará tu Frontend
+    depends_on:
+      - ms-eureka
+    networks:
+      - red-microservicios
+    environment:
+      - EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE=http://ms-eureka:8761/eureka/
+
+  # 4. MS CANCHAS
+  ms-canchas:
+    build:
+      context: ./ms-canchas
+    container_name: ms-canchas-app
+    restart: on-failure
+    ports:
+      - "8083:8083"
+    depends_on:
+      - mysql-server
+      - ms-eureka
+    networks:
+      - red-microservicios
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql-server:3306/bd_canchas?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+      - SPRING_DATASOURCE_USERNAME=root
+      - SPRING_DATASOURCE_PASSWORD=root
+      - EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE=http://ms-eureka:8761/eureka/
+
+  # 5. MS AUTH
+  ms-auth:
+    build:
+      context: ./ms-auth
+    container_name: ms-auth-app
+    restart: on-failure
+    ports:
+      - "8081:8081" # Cambia esto si tu Auth usa otro puerto
+    depends_on:
+      - mysql-server
+      - ms-eureka
+    networks:
+      - red-microservicios
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql-server:3306/bd_canchas?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+      - SPRING_DATASOURCE_USERNAME=root
+      - SPRING_DATASOURCE_PASSWORD=root
+      - EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE=http://ms-eureka:8761/eureka/
+
+  # 6. MS RESERVAS
+  ms-reservas:
+    build:
+      context: ./ms-reservas
+    container_name: ms-reservas-app
+    restart: on-failure
+    ports:
+      - "8082:8082" # Cambia esto si tus Reservas usan otro puerto
+    depends_on:
+      - mysql-server
+      - ms-eureka
+    networks:
+      - red-microservicios
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql-server:3306/bd_canchas?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+      - SPRING_DATASOURCE_USERNAME=root
+      - SPRING_DATASOURCE_PASSWORD=root
+      - EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE=http://ms-eureka:8761/eureka/

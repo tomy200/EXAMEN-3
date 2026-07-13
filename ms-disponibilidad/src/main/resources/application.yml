@@ -1,0 +1,22 @@
+server:
+  port: 8084 # <-- Asignado en una secuencia ordenada de puertos (8081 usuarios, 8082 reservas, 8083 canchas)
+
+spring:
+  application:
+    name: ms-disponibilidad # <-- Coincide exactamente con el lb://MS-DISPONIBILIDAD de tu Gateway
+  datasource:
+    url: jdbc:mysql://localhost:3306/db_disponibilidad_modulo?createDatabaseIfNotExist=true&serverTimezone=UTC
+    username: root
+    password:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+  instance:
+    prefer-ip-address: true # <-- Clave para mantener la estabilidad de red inter-servicio
